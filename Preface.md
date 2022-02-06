@@ -10,6 +10,8 @@
 
 那就是我。如果你没有被明确告知有其他人在发言，你可以认为是我，因为我们在游戏的后期加入了其他作者，当我想到要回去更新我已经写好的东西时，我基本上是 "见鬼 "了。我是谷歌数据处理语言和系统组的技术负责人，负责谷歌云数据流、谷歌的Apache Beam工作，以及谷歌内部的数据处理系统，如Flume、MillWheel和MapReduce。我也是Apache Beam PMC的创始成员之一。
 
+![fig-p-1](http://www.streamingbook.net/static/images/figures/stsy_0001.png)
+
 #### Slava
 
 Slava 是谷歌 MillWheel 团队的长期成员，后来又是构建 MillWheel 后继者的 Windmill 团队的原始成员，这个尚未命名的系统为谷歌云数据流的流引擎提供动力。Slava 是世界上流处理系统中水印和时间语义方面最重要的专家。你可能会发现，他是第三章 "Watermark" 的作者，这并不奇怪。
