@@ -80,7 +80,7 @@ P 集合 (PCollections)
 P 转换（PTransforms)
 这些被应用于 PCollections 来创建新的 PCollections。PTransforms 可以进行元素间的转换，它们可以将多个元素分组/聚集在一起，或者它们可以是其他 PTransforms 的复合组合，如图2-2所描述。
 
-![fig-2-2](http://www.streamingbook.net/fig/2-2)
+![fig-2-2](http://www.streamingbook.net/static/images/figures/stsy_0202.png)
 图2-2. 转换的类型
 
 在我们的例子中，我们通常假设我们从一个预先加载的名为 “输入" 的PCollection<KV<Team, Integer>>开始（也就是说，一个由Teams和Integer的键/值对组成的PCollection，其中Teams只是代表团队名称的字符串，而Integer是来自相应团队中任何个人的得分）。在现实世界的管道中，我们会通过从I/O源读取原始数据（例如，日志记录）的PCollection<String>来获得输入，然后通过将日志记录解析为适当的键/值对，将其转换为PCollection<KV<Team, Integer>>。在这个第一个例子中，为了清晰起见，我包括了所有这些步骤的伪代码，但在随后的例子中，我省略了I/O和解析。
@@ -102,7 +102,7 @@ PCollection<KV<Team, Integer>> totals = input.apply(Sum.integersPerKey());
 
 当流水线观察到数值时，它在中间状态中积累这些数值，并最终将汇总的结果具体化为输出。状态和输出用矩形表示（灰色表示状态，蓝色表示输出），集合值靠近顶部，矩形覆盖的区域代表事件时间和处理时间累积到结果的部分。对于例2-1 中的流水线，在一个经典的批处理引擎上执行时，它看起来就像图2-3所示。
 
-![fig-2-3](http://www.streamingbook.net/fig/2-3)
+![fig-2-3](http://www.streamingbook.net/static/images/figures/stsy_0203.mp4)
 图2-3. 经典的批处理
 
 因为这是一个批处理管道，它积累状态，直到它看到所有的输入（由顶部的绿色虚线表示），在这一点上，它产生48的单一输出。在这个例子中，我们计算的是所有事件时间的总和，因为我们没有应用任何特定的窗口转换；因此状态和输出的矩形覆盖了X轴的全部内容。然而，如果我们想处理一个无边界的数据源，经典的批处理是不够的；我们不能等待输入结束，因为它实际上永远不会结束。我们想要的概念之一是窗口化，我们在第1章中介绍了这一概念。因此，在我们的第二个问题--"在事件时间的什么地方计算结果？"的背景下，我们现在将简要地重新审视窗口化。
@@ -111,7 +111,7 @@ PCollection<KV<Team, Integer>> totals = input.apply(Sum.integersPerKey());
 
 正如第1章所讨论的，窗口化是将数据源按照时间界线切分的过程。常见的窗口化策略包括固定窗口、滑动窗口和会话窗口，如图2-4所示。
 
-![fig-2-4](http://www.streamingbook.net/fig/2-4)
+![fig-2-4](http://www.streamingbook.net/static/images/figures/stsy_0204.png)
 图2-4. 窗口化策略实例。每个例子都显示了三个不同的键，强调了对齐窗口（适用于所有数据）和非对齐窗口（适用于数据的一个子集）之间的区别。
 
 为了更好地了解窗口化在实践中的情况，让我们把我们的整数求和管道变成固定的、两分钟的窗口。在Beam中，这种变化只是简单地增加了一个Window.into的转换，你可以在例2-2中看到高亮的部分。
@@ -123,7 +123,7 @@ PCollection<KV<Team, Integer>> totals = input
 
 回顾一下，Beam提供了一个统一的模型，在批处理和流媒体中都能工作，因为从语义上讲，批实际上只是流的一个子集。因此，让我们先在批处理引擎上执行这个管道；其机制更直接，而且当我们切换到流式引擎时，它可以给我们一些直接的比较。图2-5显示了结果。
 
-![fig-2-5](http://www.streamingbook.net/fig/2-5)
+![fig-2-5](http://www.streamingbook.net/static/images/figures/stsy_0205.mp4)
 图2-5. 批量引擎上的窗口化求和
 
 和以前一样，输入在状态中被积累，直到它们被完全消耗，之后就会产生输出。然而，在这种情况下，我们得到的不是一个输出，而是四个：一个输出，用于四个相关的两分钟事件时间窗口。
@@ -159,7 +159,7 @@ PCollection<KV<Team, Integer>> totals = input
 
 如果我们在一个流媒体引擎上运行这个新的管道，结果会像图2-6所示那样。
 
-![fig-2-6](http://www.streamingbook.net/fig/2-6)
+![fig-2-6](http://www.streamingbook.net/static/images/figures/stsy_0206.mp4)
 图2-6. 流媒体引擎上的每条记录触发
 
 你可以看到我们现在如何为每个窗口获得多个输出（窗格）：每个相应的输入一次。当输出流被写入某种你可以简单地轮询结果的表格时，这种触发模式效果很好。任何时候，你都可以在表格中看到某个窗口的最新值，而且这些值会随着时间的推移向正确性靠拢。
@@ -174,7 +174,7 @@ PCollection<KV<Team, Integer>> totals = input
                .triggering(Repeatedly(AlignedDelay(TWO_MINUTES)))
   .apply(Sum.integersPerKey());
 
-![fig-2-7](http://www.streamingbook.net/fig/2-7)
+![fig-2-7](http://www.streamingbook.net/static/images/figures/stsy_0207.mp4)
 图2-7. 两分钟对齐的延迟触发器（即微分批）。
 
 
